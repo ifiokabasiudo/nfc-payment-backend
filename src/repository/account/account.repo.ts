@@ -98,46 +98,48 @@ export const tx = async (body: any) => {
     merchantData &&
     merchantData.length > 0
   ) {
+    let newUserBalance;
+    let newMerchantBalance;
+
+    if (body.transactionType == "make") {
+      newUserBalance = Number(userData[0].balance) - Number(body.amount);
+      newMerchantBalance =
+        Number(merchantData[0].balance) + Number(body.amount);
+    } else if (body.transactionType == "receive") {
+      newUserBalance = Number(userData[0].balance) + Number(body.amount);
+      newMerchantBalance =
+        Number(merchantData[0].balance) - Number(body.amount);
+    } else {
+      const data = {
+        error: true,
+        message: "Invalid Operation",
+      };
+      return data;
+    }
+
+    await editProfile(userData[0]._id, {
+      balance: newUserBalance,
+    });
+    await editProfile(merchantData[0]._id, {
+      balance: newMerchantBalance,
+    });
+    // Transaction Recording
+    const data = {
+      error: false,
+      message: "Successful",
+      data: {
+        userNewBalance: newUserBalance,
+        deviceNewBalance: newMerchantBalance,
+      },
+    };
+    return data;
+  } else {
     const data = {
       error: true,
       message: "Invalid Credentials",
     };
     return data;
   }
-
-  let newUserBalance;
-  let newMerchantBalance;
-
-  if (body.transactionType == "make") {
-    newUserBalance = Number(userData[0].balance) - Number(body.amount);
-    newMerchantBalance = Number(merchantData[0].balance) + Number(body.amount);
-  } else if (body.transactionType == "receive") {
-    newUserBalance = Number(userData[0].balance) + Number(body.amount);
-    newMerchantBalance = Number(merchantData[0].balance) - Number(body.amount);
-  } else {
-    const data = {
-      error: true,
-      message: "Invalid Operation",
-    };
-    return data;
-  }
-
-  await editProfile(userData[0]._id, {
-    balance: newUserBalance,
-  });
-  await editProfile(merchantData[0]._id, {
-    balance: newMerchantBalance,
-  });
-  // Transaction Recording
-  const data = {
-    error: false,
-    message: "Successful",
-    data: {
-      userNewBalance: newUserBalance,
-      deviceNewBalance: newMerchantBalance,
-    },
-  };
-  return data;
 };
 
 export const recharge = async (_id: any, body: any, type: any) => {
