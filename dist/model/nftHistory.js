@@ -1,0 +1,17 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const mongoose_1 = require("mongoose");
+const schema = {
+    userId: String,
+    nftId: String,
+    typeOfEvent: {
+        type: String,
+        enum: ["MINTED", "LIKED", "UNLIKED", "REMOVED_FROM_SALE", "BID_REJECTED", "PURCHASED", "BURNED", "BIDDED_FOR", "PUT_ON_FIXEDSALE", "PUT_ON_AUCTION", "WON_AUCTION", "EXTERNALTX"],
+        default: "MINTED",
+    },
+    meta: Object,
+    timestamp: Date
+};
+const ownerHistorySchema = new mongoose_1.Schema(schema);
+exports.default = (0, mongoose_1.model)("nftHistory", ownerHistorySchema);
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoibmZ0SGlzdG9yeS5qcyIsInNvdXJjZVJvb3QiOiIuL3NyYy8iLCJzb3VyY2VzIjpbIm1vZGVsL25mdEhpc3RvcnkudHMiXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6Ijs7QUFBQSx1Q0FBeUM7QUFXekMsTUFBTSxNQUFNLEdBQUc7SUFDWCxNQUFNLEVBQUUsTUFBTTtJQUNkLEtBQUssRUFBRSxNQUFNO0lBQ2IsV0FBVyxFQUFFO1FBQ1QsSUFBSSxFQUFFLE1BQU07UUFDWixJQUFJLEVBQUUsQ0FBQyxRQUFRLEVBQUMsT0FBTyxFQUFDLFNBQVMsRUFBRSxtQkFBbUIsRUFBQyxjQUFjLEVBQUMsV0FBVyxFQUFDLFFBQVEsRUFBQyxZQUFZLEVBQUMsa0JBQWtCLEVBQUMsZ0JBQWdCLEVBQUMsYUFBYSxFQUFDLFlBQVksQ0FBQztRQUN2SyxPQUFPLEVBQUUsUUFBUTtLQUNwQjtJQUNELElBQUksRUFBRSxNQUFNO0lBQ1osU0FBUyxFQUFFLElBQUk7Q0FDbEIsQ0FBQztBQUVGLE1BQU0sa0JBQWtCLEdBQUcsSUFBSSxpQkFBTSxDQUFDLE1BQU0sQ0FBQyxDQUFDO0FBRTlDLGtCQUFlLElBQUEsZ0JBQUssRUFBQyxZQUFZLEVBQUUsa0JBQWtCLENBQUMsQ0FBQyJ9
