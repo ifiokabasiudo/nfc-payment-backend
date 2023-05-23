@@ -1,0 +1,22 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const mongoose_1 = require("mongoose");
+const schema = {
+    amount: String,
+    txId: { type: String, required: true, unique: true },
+    senderUid: String,
+    receiverUid: String,
+    for: String,
+    status: {
+        type: String,
+        enum: ["ACTIVE", "CANCELLED", "OPEN", "SUCCESS", "PAYED", "APPEALED", "REJECTED"],
+        default: "ACTIVE",
+    },
+};
+const collectionSchema = new mongoose_1.Schema(schema, {
+    toObject: { getters: true },
+    toJSON: { getters: true },
+    timestamps: true
+});
+exports.default = (0, mongoose_1.model)("tx", collectionSchema);
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoidHguanMiLCJzb3VyY2VSb290IjoiLi9zcmMvIiwic291cmNlcyI6WyJtb2RlbC90eC50cyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiOztBQUFBLHVDQUF5QztBQVd6QyxNQUFNLE1BQU0sR0FBRztJQUNiLE1BQU0sRUFBRSxNQUFNO0lBQ2QsSUFBSSxFQUFFLEVBQUUsSUFBSSxFQUFFLE1BQU0sRUFBRSxRQUFRLEVBQUUsSUFBSSxFQUFFLE1BQU0sRUFBRSxJQUFJLEVBQUU7SUFDcEQsU0FBUyxFQUFFLE1BQU07SUFDakIsV0FBVyxFQUFFLE1BQU07SUFDbkIsR0FBRyxFQUFFLE1BQU07SUFDWCxNQUFNLEVBQUU7UUFDTixJQUFJLEVBQUUsTUFBTTtRQUNaLElBQUksRUFBRSxDQUFDLFFBQVEsRUFBRSxXQUFXLEVBQUMsTUFBTSxFQUFFLFNBQVMsRUFBQyxPQUFPLEVBQUMsVUFBVSxFQUFDLFVBQVUsQ0FBQztRQUM3RSxPQUFPLEVBQUUsUUFBUTtLQUNsQjtDQUNGLENBQUM7QUFFRixNQUFNLGdCQUFnQixHQUFHLElBQUksaUJBQU0sQ0FBQyxNQUFNLEVBQUU7SUFDMUMsUUFBUSxFQUFFLEVBQUUsT0FBTyxFQUFFLElBQUksRUFBRTtJQUMzQixNQUFNLEVBQUUsRUFBRSxPQUFPLEVBQUUsSUFBSSxFQUFFO0lBQ3pCLFVBQVUsRUFBRSxJQUFJO0NBQUUsQ0FBQyxDQUFDO0FBRXRCLGtCQUFlLElBQUEsZ0JBQUssRUFBTyxJQUFJLEVBQUUsZ0JBQWdCLENBQUMsQ0FBQyJ9

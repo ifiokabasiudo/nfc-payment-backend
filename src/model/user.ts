@@ -100,11 +100,9 @@ const schema = {
   },
   wallet: {
     type: Object,
-    required: true,
   },
   address: {
     type: String,
-    required: true,
     unique: true,
   },
   firstName: { type: String },

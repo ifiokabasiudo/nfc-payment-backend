@@ -6,7 +6,7 @@ import userModel from "../../model/user";
 import nftModel from "../../model/nft";
 import { depositEmail, withEmail } from "../auth/auth.repo";
 import sold from "../../model/nftOwnersHistory";
-import collectionModel from "../../model/collection";
+import txModel from "../../model/tx";
 import withdrawModel from "../../model/withdraw";
 import depositModel from "../../model/deposit";
 import usdtModel from "../../model/usdt";
@@ -73,7 +73,7 @@ function runJob(newOrders, body, date) {
   }
 }
 
-//{"TransactionType":"make","Amount":"2300","UID":"43A68A93","cardNumber":"1234567890","walletBalance":"10"}
+// {"TransactionType":"make","Amount":"2300","UID":"43A68A93","cardNumber":"1234567890","walletBalance":"10"}
 
 export const tx = async (body: any) => {
   logger.log(level.info, `>> userAccount()`);
@@ -83,13 +83,13 @@ export const tx = async (body: any) => {
     uid: body.cardNumber,
     status: "ACTIVE",
     role: "USER",
-    kycStatus: "ACCEPTED",
+    //kycStatus: "ACCEPTED",
   });
   const merchantData = await userModel.find({
-    uid: body.cardNumber,
+    uid: body.deviceId,
     status: "ACTIVE",
     role: "MERCHANT",
-    kycStatus: "ACCEPTED",
+    //kycStatus: "ACCEPTED",
   });
 
   if (
@@ -101,14 +101,28 @@ export const tx = async (body: any) => {
     let newUserBalance;
     let newMerchantBalance;
 
+    let orderJson: any = {
+      amount: body.amount,
+    };
+
     if (body.transactionType == "make") {
       newUserBalance = Number(userData[0].balance) - Number(body.amount);
       newMerchantBalance =
         Number(merchantData[0].balance) + Number(body.amount);
+      orderJson = {
+        ...orderJson,
+        senderUid: userData[0].uid,
+        receiverUid: merchantData[0].uid,
+      };
     } else if (body.transactionType == "receive") {
       newUserBalance = Number(userData[0].balance) + Number(body.amount);
       newMerchantBalance =
         Number(merchantData[0].balance) - Number(body.amount);
+      orderJson = {
+        ...orderJson,
+        senderUid: merchantData[0].uid,
+        receiverUid: userData[0].uid,
+      };
     } else {
       const data = {
         error: true,
@@ -124,6 +138,16 @@ export const tx = async (body: any) => {
       balance: newMerchantBalance,
     });
     // Transaction Recording
+    const txNumber = nanoid(10);
+    orderJson={
+      ...orderJson,
+      txId: 'TX'+txNumber,
+      status:'SUCCESS'
+    }
+
+    const txM = new txModel(orderJson)
+    await txM.save()
+
     const data = {
       error: false,
       message: "Successful",
@@ -313,13 +337,6 @@ export const userAccount = async (_id: any, contract_address: any) => {
 
   if (userData && userData.length > 0) {
     const channels: any = await getMyCollection(userData[0]._id, {}, {}, null);
-
-    const depositss = await depositModel.find({ to: userData[0].address });
-    const deposits = depositss.reverse();
-
-    const comss = await comission.find({ toUid: userData[0].uid });
-    const coms = comss.reverse();
-
     console.log(contract_address);
 
     //await axios.get(`https://api.trongrid.io/v1/accounts/${userData[0].address}/transactions/trc20?limit=20&contract_address=${contract_address}&only_confirmed=true`)
@@ -328,30 +345,17 @@ export const userAccount = async (_id: any, contract_address: any) => {
       userId: userData[0]._id,
       uid: userData[0].uid,
       email: userData[0].email,
-      channels: channels?.data?.data,
-      deposits,
-      coms,
       firstName: userData[0].firstName,
       lastName: userData[0].lastName,
       username: userData[0].username,
       selling: userData[0].selling,
       securityPassword: userData[0].securityPassword,
       role: userData[0].role,
-      balInWithdrawUSDT: userData[0].balInWithdrawUSDT,
       balance: userData[0].balance,
       selectedChannel: userData[0].selectedChannel,
       kycStatus: userData[0].kycStatus,
       createdAt: userData[0].createdAt,
       updatedAt: userData[0].updatedAt,
-      address: userData[0].address,
-      commission: userData[0].commission,
-      mining: userData[0].mining,
-      mStartTime: userData[0].mStartTime,
-      withdrawable: userData[0].withdrawable,
-      balanceUSDT: userData[0].balanceUSDT,
-      rewardUSDT: userData[0].rewardUSDT,
-      balInSale: userData[0].balInSale,
-      balInWithdrawal: userData[0].balInWithdrawal,
       status: userData[0].status,
       mobileNumber: userData[0].mobileNumber,
     };
@@ -753,43 +757,6 @@ export const editProfile = async (_id: any, body: any) => {
     };
   }
 
-  if (body.mining) {
-    if (body.mining == "1") {
-      if (Number(userExist[0].balanceUSDT) > 49) {
-        const startTime = new Date();
-        const withdrawableTime = moment(startTime).add(1440, "m").toDate();
-        updateData = {
-          ...updateData,
-          mStartTime: startTime,
-        };
-        runWithJob(startTime, withdrawableTime, _id);
-        runMining(startTime, _id);
-      } else {
-        const data = {
-          error: true,
-          message: "Cant Start Mining with Zero Balance",
-        };
-        return data;
-      }
-    } else {
-      // const perIncrease = 0.121/100*diff_hours(new Date(),userExist[0].mStartTime)
-      // console.log("Difference "+diff_hours(new Date(),userExist[0].mStartTime));
-      // const balUsdt = userExist[0].balanceUSDT
-      // const reward = Number(balUsdt) * perIncrease
-      // const newBal = Number(balUsdt) + reward
-      // updateData = {
-      //   ...updateData,
-      //   mining: body.mining,
-      //   balanceUSDT: newBal,
-      //   rewardUSDT: reward,
-      // };
-    }
-    updateData = {
-      ...updateData,
-      mining: body.mining,
-    };
-  }
-
   if (body.balInWithdrawal) {
     updateData = {
       ...updateData,
@@ -873,6 +840,12 @@ export const editProfile = async (_id: any, body: any) => {
         ...updateData,
         kycStatus: body.kycStatus,
         selling: "0",
+      };
+    } else if (body.kycStatus == "ACCEPTED") {
+      updateData = {
+        ...updateData,
+        kycStatus: body.kycStatus,
+        role: "MERCHANT",
       };
     } else {
       updateData = {
