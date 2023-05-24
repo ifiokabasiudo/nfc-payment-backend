@@ -77,7 +77,7 @@ function runJob(newOrders, body, date) {
 
 export const tx = async (body: any) => {
   logger.log(level.info, `>> userAccount()`);
-
+  console.log(body)
   const userData = await userModel.find({
     securityPassword: body.pin,
     uid: body.cardNumber,
