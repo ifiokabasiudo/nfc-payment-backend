@@ -79,7 +79,7 @@ export const tx = async (body: any) => {
   logger.log(level.info, `>> userAccount()`);
   console.log(body)
   const userData = await userModel.find({
-    securityPassword: body.pin,
+    //securityPassword: body.pin,
     uid: body.cardNumber,
     status: "ACTIVE",
     role: "USER",
