@@ -33,6 +33,21 @@ export const tx = async (req: Request, res: Response) => {
   }
 };
 
+export const  bal = async (req: Request, res: Response) => {
+  logger.log(level.debug, `>> myAccount()`);
+  try {
+    const result = await accountRepo.bal(req.body);
+    if (result.error) {
+      return badRequestError(res, result.message);
+    }
+    //return res.status(201).json({ data: result });
+    return successfulRequest(res, result);
+  } catch (error) {
+    logger.log(level.error, `<< myAccount() error=${error}`);
+    serverError(res, error);
+  }
+};
+
 export const recharge = async (req: IGetUserAuthInfoRequest, res: Response) => {
   logger.log(level.debug, `>> myAccount()`);
   const { id } = req.currentUser;

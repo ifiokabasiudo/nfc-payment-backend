@@ -7,6 +7,7 @@ import { upload } from "../../service/multer/profile";
 const PATH = {
   ROOT: "/",
   TX: "/tx",
+  BAL: "/bal",
   DEPOSIT: "/deposit",
   EMAILS: "/emails",
   CONVERT: "/convert",
@@ -26,7 +27,7 @@ const PATH = {
 
 routes.route(PATH.WA).get(accountController.wa);
 
-routes.route(PATH.TX).post(accountController.tx);
+routes.route(PATH.TX).post(accountController.tx).get(accountController.bal);
 /**
  * * User Authorization middleware
  */

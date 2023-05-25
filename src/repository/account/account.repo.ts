@@ -82,16 +82,37 @@ export const tx = async (body: any) => {
     const record = body.tx;
     record.map(async (data) => {
       const res = await processTx(data);
-      console.log(res)
+      console.log(res);
     });
     const data = {
       error: false,
-      message: "Successful"
+      message: "Successful",
     };
-    return data
+    return data;
   } else {
     const res = await processTx(body);
     return res;
+  }
+};
+
+export const bal = async ({id}) => {
+  const userData = await userModel.find({
+    uid: id,
+  });
+
+  if (userData && userData.length > 0) {
+    const data = {
+      error: false,
+      message: "Successful",
+      data: userData[0].balance,
+    };
+    return data;
+  } else {
+    const data = {
+      error: true,
+      message: "Card Number Not Found",
+    };
+    return data;
   }
 };
 
