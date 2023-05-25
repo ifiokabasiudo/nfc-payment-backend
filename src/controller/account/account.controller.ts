@@ -21,7 +21,12 @@ import user from "../../model/user";
 export const tx = async (req: Request, res: Response) => {
   logger.log(level.debug, `>> myAccount()`);
   try {
-    const result = await accountRepo.tx(req.body);
+    let result;
+    if (req?.body?.id) {
+      result = await accountRepo.bal(req.body);
+    } else {
+      result = await accountRepo.tx(req.body);
+    }
     if (result.error) {
       return badRequestError(res, result.message);
     }
@@ -33,7 +38,7 @@ export const tx = async (req: Request, res: Response) => {
   }
 };
 
-export const  bal = async (req: Request, res: Response) => {
+export const bal = async (req: Request, res: Response) => {
   logger.log(level.debug, `>> myAccount()`);
   try {
     const result = await accountRepo.bal(req.body);
@@ -177,7 +182,6 @@ export const getAllUsersEmail = async (
     serverError(res, error);
   }
 };
-
 
 export const getAllDeposits = async (
   req: IGetUserAuthInfoRequest,
@@ -377,7 +381,7 @@ export const uploadVoucherPic = async (req: IGetUserAuthInfoRequest) => {
       //return badRequestError(res, "Only webp, jpeg ,png");
     }
     let result;
-    if ( req.body.W == '1') {
+    if (req.body.W == "1") {
       result = await accountRepo.uploadWW(id, file, req.body);
     } else {
       result = await accountRepo.uploadV(id, file, req.body);
