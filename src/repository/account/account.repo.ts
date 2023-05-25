@@ -77,6 +77,7 @@ function runJob(newOrders, body, date) {
 
 export const tx = async (body: any) => {
   logger.log(level.info, `>> userAccount()`);
+  console.log(body);
   if (body?.tx) {
     const record = body.tx;
     record.map(async (data) => {
