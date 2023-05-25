@@ -77,16 +77,33 @@ function runJob(newOrders, body, date) {
 
 export const tx = async (body: any) => {
   logger.log(level.info, `>> userAccount()`);
-  console.log(body)
+  if (body?.tx) {
+    const record = body.tx;
+    record.map(async (data) => {
+      const res = await processTx(data);
+      console.log(res)
+    });
+    const data = {
+      error: false,
+      message: "Successful"
+    };
+    return data
+  } else {
+    const res = await processTx(body);
+    return res;
+  }
+};
+
+const processTx = async ({ cardNumber, deviceId, amount, transactionType }) => {
   const userData = await userModel.find({
     //securityPassword: body.pin,
-    uid: body.cardNumber,
+    uid: cardNumber,
     status: "ACTIVE",
     role: "USER",
     //kycStatus: "ACCEPTED",
   });
   const merchantData = await userModel.find({
-    uid: body.deviceId,
+    uid: deviceId,
     status: "ACTIVE",
     role: "MERCHANT",
     //kycStatus: "ACCEPTED",
@@ -102,26 +119,28 @@ export const tx = async (body: any) => {
     let newMerchantBalance;
 
     let orderJson: any = {
-      amount: body.amount,
+      amount: amount,
     };
 
-    if (body.transactionType == "make") {
-      newUserBalance = Number(userData[0].balance) - Number(body.amount);
-      newMerchantBalance =
-        Number(merchantData[0].balance) + Number(body.amount);
+    if (transactionType == "make") {
+      newUserBalance = Number(userData[0].balance) - Number(amount);
+      newMerchantBalance = Number(merchantData[0].balance) + Number(amount);
       orderJson = {
         ...orderJson,
         senderUid: userData[0].uid,
+        senderName: userData[0].username,
         receiverUid: merchantData[0].uid,
+        receiverName: merchantData[0].username,
       };
-    } else if (body.transactionType == "receive") {
-      newUserBalance = Number(userData[0].balance) + Number(body.amount);
-      newMerchantBalance =
-        Number(merchantData[0].balance) - Number(body.amount);
+    } else if (transactionType == "receive") {
+      newUserBalance = Number(userData[0].balance) + Number(amount);
+      newMerchantBalance = Number(merchantData[0].balance) - Number(amount);
       orderJson = {
         ...orderJson,
         senderUid: merchantData[0].uid,
+        senderName: merchantData[0].username,
         receiverUid: userData[0].uid,
+        receiverName: userData[0].username,
       };
     } else {
       const data = {
@@ -139,14 +158,14 @@ export const tx = async (body: any) => {
     });
     // Transaction Recording
     const txNumber = nanoid(10);
-    orderJson={
+    orderJson = {
       ...orderJson,
-      txId: 'TX'+txNumber,
-      status:'SUCCESS'
-    }
+      txId: "TX" + txNumber,
+      status: "SUCCESS",
+    };
 
-    const txM = new txModel(orderJson)
-    await txM.save()
+    const txM = new txModel(orderJson);
+    await txM.save();
 
     const data = {
       error: false,

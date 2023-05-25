@@ -5,7 +5,10 @@ export interface data {
   txId:  String;
   senderUid?: String;
   receiverUid?: String;
+  senderName?: String;
+  receiverName?: String;
   for?: String;
+  type?: String;
   status?: String;
 }
 
@@ -14,11 +17,18 @@ const schema = {
   txId: { type: String, required: true, unique: true },
   senderUid: String,
   receiverUid: String,
+  senderName: String,
+  receiverName: String,
+  type: {
+    type: String,
+    enum: ["MACHINE", "APP"],
+    default: "MACHINE",
+  },
   for: String,
   status: {
     type: String,
-    enum: ["ACTIVE", "CANCELLED","OPEN", "SUCCESS","PAYED","APPEALED","REJECTED"],
-    default: "ACTIVE",
+    enum: ["CANCELLED", "SUCCESS","APPEALED","REJECTED"],
+    default: "SUCCESS",
   },
 };
 

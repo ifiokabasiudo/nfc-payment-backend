@@ -1,5 +1,6 @@
 import { level, logger } from "../../config/logger";
 import nftModel from "../../model/nft";
+import txModel from "../../model/tx";
 import collectionModel from "../../model/collection";
 import userModel from "../../model/user";
 import withdrawModel from "../../model/withdraw";
@@ -107,30 +108,22 @@ export const uploadProfilePromise = async (file: any) => {
 export const getMyCollection1 = async (query: any, options: any, id: any) => {
   logger.log(level.info, `>> getMyCollection()`);
   let filter = {};
+  txModel;
   if (query.sortBy) {
     filter = { ...filter, sortBy: query.sortBy };
   }
-  if (query.orderId) {
-    filter = { ...filter, orderId: query.orderId };
-  }
-  if (query.creatorUid) {
-    filter = { ...filter, creatorUid: query.creatorUid };
-  }
-  if (query.type) {
-    filter = { ...filter, type: query.type };
-  }
-  if (query.type == "WITHDRAW" && query.status == "OPEN") {
-    filter = { ...filter, notId: id };
+  if (query.receiverUid) {
+    filter = { ...filter, receiverUid: query.receiverUid };
   }
 
   if (query.status && query.status != "ALL") {
     filter = { ...filter, status: query.status };
   }
-  if (query.reqUid) {
-    filter = { ...filter, reqUid: query.reqUid };
+  if (query.senderUid) {
+    filter = { ...filter, senderUid: query.senderUid };
   }
-  if (query.orderBy) {
-    filter = { ...filter, orderBy: query.orderBy };
+  if (query.txId) {
+    filter = { ...filter, txId: query.txId };
   }
   if (query.search) {
     const search = regexSpecialChar(query.search);
@@ -139,13 +132,7 @@ export const getMyCollection1 = async (query: any, options: any, id: any) => {
 
   console.log(filter);
 
-  if(query.W == '1'){
-    console.log('here')
-    return await commonGetCollectionFunctionXY(filter, options, query);
-  }else{
-    return await commonGetCollectionFunctionX(filter, options, query);
-  }
-
+  return await commonGetCollectionFunctionX(filter, options, query);
 };
 
 const commonGetCollectionFunctionX = async (
@@ -154,10 +141,10 @@ const commonGetCollectionFunctionX = async (
   query?: any
 ) => {
   const pipeline = getMyCollectionListPipelineY(filter, options, false);
-  let collectionList = await order.aggregate(pipeline).exec();
+  let collectionList = await txModel.aggregate(pipeline).exec();
 
   let data = {};
-  const count = await order.find({ ...filter }).count();
+  const count = await txModel.find({ ...filter }).count();
   console.log(collectionList.length);
   if (collectionList && collectionList.length > 0) {
     data = {

@@ -418,25 +418,19 @@ export const getMyCollectionListPipelineY = (
     search = "";
   }
   let pipeline = [];
-  if (filter.reqUid) {
-    pipeline = [...pipeline, { $match: { reqUid: filter.reqUid } }];
+  if (filter.txId) {
+    pipeline = [...pipeline, { $match: { txId: filter.txId } }];
   }
-  if (filter.creatorUid) {
-    pipeline = [...pipeline, { $match: { creatorUid: filter.creatorUid } }];
+  if (filter.senderUid) {
+    pipeline = [...pipeline, { $match: { senderUid: filter.senderUid } }];
   }
-  if (filter.type) {
-    pipeline = [...pipeline, { $match: { type: filter.type } }];
-  }
-  if (filter.orderId) {
-    pipeline = [...pipeline, { $match: { orderId: filter.orderId } }];
+
+  if (filter.receiverUid) {
+    pipeline = [...pipeline, { $match: { receiverUid: filter.receiverUid } }];
   }
 
   if (filter.status) {
     pipeline = [...pipeline, { $match: { status: filter.status } }];
-  }
-
-  if (filter.notId) {
-    pipeline = [...pipeline, { $match: { creatorId:{$ne: filter.notId} } }];
   }
 
   pipeline = [
@@ -445,20 +439,13 @@ export const getMyCollectionListPipelineY = (
       $project: {
         _id: 1,
         amount: 1,
-        orderId: 1,
-        address: 1,
-        creatorUid: 1,
-        creatorId: 1,
-        creatorUsername: 1,
-        reqUsername: 1,
-        reqId: 1,
-        reqUid: 1,
-        startTime:1,
-        metaData: 1,
-        appeal: 1,
-        collectionChannel: 1,
+        txId: 1,
+        senderUid: 1,
+        receiverUid: 1,
+        senderName: 1,
+        receiverName: 1,
+        for: 1,
         type: 1,
-        endTime:1,
         status: 1,
         createdAt: 1,
         updatedAt: 1,
@@ -467,7 +454,7 @@ export const getMyCollectionListPipelineY = (
 
     {
       $match: {
-        $or: [{ type: { $regex: search, $options: "i" } }],
+        $or: [{ status: { $regex: search, $options: "i" } }],
       },
     },
   ];
