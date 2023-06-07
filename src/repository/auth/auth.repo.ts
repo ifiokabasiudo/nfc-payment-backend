@@ -10,9 +10,6 @@ import userModel, {
   VerificationInput,
   LoginInput,
 } from "../../model/user";
-import TronProvider from "../../service/web3/tron";
-
-import nftModel from "../../model/nft";
 import collectionModel from "../../model/collection";
 
 import JWTAuth from "../../service/jwt_auth/jwt_auth";
@@ -190,10 +187,6 @@ export const loginUser = async (loginInput: LoginInput) => {
 
   const auth = new JWTAuth();
   const accessToken = await auth.createToken(tokenPayload);
-  const [totalCreations, totalCollections] = await Promise.all([
-    nftModel.find({ userId: userData[0]._id }).count(),
-    collectionModel.find({ userId: userData[0]._id }).count(),
-  ]);
   const data = {
     error: false,
     message: "Login Successful",
@@ -242,10 +235,6 @@ export const googleLogin = async (idToken: string) => {
       };
       const auth = new JWTAuth();
       const accessToken = await auth.createToken(tokenPayload);
-      const [totalCreations, totalCollections] = await Promise.all([
-        nftModel.find({ creatorId: userDetails[0]._id }).count(),
-        collectionModel.find({ ownerId: userDetails[0]._id }).count(),
-      ]);
       const data = {
         error: false,
         message: "User Registered successfully",
@@ -262,9 +251,6 @@ export const googleLogin = async (idToken: string) => {
           status: "ACTIVE",
           authProvider: userDetails[0].authProvider,
           accessToken,
-          connectedWallet: userDetails[0].connectedWallet,
-          totalCreations,
-          totalCollections,
         },
       };
       return data;
@@ -277,10 +263,6 @@ export const googleLogin = async (idToken: string) => {
     };
     const auth = new JWTAuth();
     const accessToken = await auth.createToken(tokenPayload);
-    const [totalCreations, totalCollections] = await Promise.all([
-      nftModel.find({ creatorId: userData[0]._id }).count(),
-      collectionModel.find({ ownerId: userData[0]._id }).count(),
-    ]);
     const data = {
       error: false,
       message: "Login Successful",
@@ -296,10 +278,7 @@ export const googleLogin = async (idToken: string) => {
         updatedAt: userData[0].updatedAt,
         status: "ACTIVE",
         authProvider: userData[0].authProvider,
-        accessToken,
-        connectedWallet: userData[0].connectedWallet,
-        totalCreations,
-        totalCollections,
+        accessToken
       },
     };
     return data;

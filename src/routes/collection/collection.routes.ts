@@ -65,16 +65,5 @@ routes
   .route(PATH.LIKE + "/:collectionid")
   .put(collectionController.likeCollection)
 
-routes
-  .route(PATH.NFT + "/:collectionid")
-  .put(collectionController.addNFT)
-
-routes
-  .route(PATH.NFT + "/:collectionid/:nftid")
-  .put(collectionController.removeNFT)
-
-routes
-  .route(PATH.NFT + "/:collectionid/:nftid")
-  .put(collectionController.removeNFT)
 
 export default routes;

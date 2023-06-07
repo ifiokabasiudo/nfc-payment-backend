@@ -3,7 +3,6 @@ import { level, logger } from "../../config/logger";
 import * as accountRepo from "../../repository/account/account.repo";
 import { getMyCollection1 } from "../../repository/collection/collection.repo";
 import { IGetUserAuthInfoRequest } from "../../middleware/authentication";
-import nftModel from "../../model/nft";
 import { depositEmail } from "../../repository/auth/auth.repo";
 
 import {
@@ -550,16 +549,3 @@ export const getTrendingUsers = async (req: Request, res: Response) => {
   }
 };
 
-export const getStatistics = async (req: Request, res: Response) => {
-  logger.log(level.debug, `>> getStatistics()`);
-  try {
-    const result = await accountRepo.getStatistics();
-    if (result.error) {
-      return badRequestError(res, result.message);
-    }
-    return successfulRequest(res, Object(result));
-  } catch (error) {
-    logger.log(level.error, `<< getStatistics() error=${error}`);
-    serverError(res, error);
-  }
-};

@@ -5,8 +5,6 @@ import authRoutes from "./auth/auth.routes";
 import collectionRoutes from "./collection/collection.routes";
 import ccRoutes from "./cc/cc.routes";
 import kycRoutes from "./kyc/kyc.routes";
-import miscRoutes from "./misc/misc.routes";
-import nftRoutes from "./nft/nft.routes";
 import * as accountController from "./../controller/account/account.controller";
 
 
@@ -16,9 +14,7 @@ const PATH = {
   AUTH: "/auth",
   COLLECTION: "/collection",
   CC: "/cc",
-  KYC: "/kyc",
-  MISC: "/misc",
-  NFT: "/nft",
+  KYC: "/kyc"
 };
 
 routes.use(PATH.ACCOUNT, accountRoutes);
@@ -26,13 +22,9 @@ routes.use(PATH.AUTH, authRoutes);
 routes.use(PATH.COLLECTION, collectionRoutes);
 routes.use(PATH.CC, ccRoutes);
 routes.use(PATH.KYC, kycRoutes);
-routes.use(PATH.MISC, miscRoutes);
-routes.use(PATH.NFT, nftRoutes);
 /**
  * Statistics
  */
 routes.use(PATH.ROOT + "trendingcreators", accountController.getTrendingUsers);
-
-routes.use(PATH.ROOT + "getmarketplacestatistics", accountController.getStatistics);
 
 export default routes;

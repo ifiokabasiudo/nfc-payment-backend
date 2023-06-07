@@ -3,9 +3,7 @@ import { CronJob } from "cron";
 import { level, logger } from "../../config/logger";
 import axios from "axios";
 import userModel from "../../model/user";
-import nftModel from "../../model/nft";
 import { depositEmail, withEmail } from "../auth/auth.repo";
-import sold from "../../model/nftOwnersHistory";
 import txModel from "../../model/tx";
 import withdrawModel from "../../model/withdraw";
 import depositModel from "../../model/deposit";
@@ -1642,41 +1640,3 @@ export const getAllWiths = async (query: any, options: any) => {
   return data;
 };
 
-export const getStatistics = async () => {
-  logger.log(level.debug, `>> getStatistics()`);
-  let stats = {};
-  const totalMints = await nftModel.find({ status: "ACTIVE" }).count();
-  stats = { ...stats, totalNftMinted: totalMints };
-
-  const totalSold = await sold.find().count();
-  stats = { ...stats, totalNftSold: totalSold };
-
-  const totalSellers = await sold
-    .aggregate([
-      {
-        $group: {
-          _id: "$sellerUserId",
-          orig_id: { $first: "$_id" },
-          count: { $sum: 1 },
-        },
-      },
-      {
-        $count: "totalSellers",
-      },
-    ])
-    .exec();
-
-  stats = {
-    ...stats,
-    totalSeller: totalSellers[0]?.totalSellers
-      ? totalSellers[0]?.totalSellers
-      : 0,
-  };
-
-  const data = {
-    error: false,
-    message: "Marketplace Statistics fetched Successfully",
-    data: stats,
-  };
-  return data;
-};

@@ -175,57 +175,6 @@ export const likeCollection = async (
   }
 };
 
-export const addNFT = async (
-  req: IGetUserAuthInfoRequest,
-  res: Response
-) => {
-  logger.log(level.debug, `>> likeCollection()`);
-  const { id } = req.currentUser;
-
-  console.log(req.body)
-  console.log(req.params.collectionid)
-  console.log(req.params.nftid)
-
-
-  try {
-    const result = await collectionRepo.addNFT(
-      id,
-      req.params.collectionid,
-      req.body
-    );
-    //return res.status(201).json({ data: result });
-    return successfulRequest(res, result)
-
-  } catch (error) {
-    logger.log(level.error, `<< likeCollection() error=${error}`);
-    serverError(res, error);
-  }
-};
-
-export const removeNFT = async (
-  req: IGetUserAuthInfoRequest,
-  res: Response
-) => {
-  logger.log(level.debug, `>> likeCollection()`);
-  const { id } = req.currentUser;
-  console.log(req.body)
-  console.log(req.params.collectionid)
-  console.log(req.params.nftid)
-  try {
-    const result = await collectionRepo.removeNFT(
-      id,
-      req.params.collectionid,
-      req.params.nftid
-    );
-    //return res.status(201).json({ data: result });
-    return successfulRequest(res, result)
-
-  } catch (error) {
-    logger.log(level.error, `<< likeCollection() error=${error}`);
-    serverError(res, error);
-  }
-};
-
 export const getAllUsersCollection = async (req: Request, res: Response) => {
   logger.log(level.debug, `>> getMyCollection()`);
   const extraParams = standardStructureStringToJson(req.query);

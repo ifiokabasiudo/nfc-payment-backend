@@ -1,7 +1,11 @@
 import { logger, level } from "../config/logger";
-import { addExternalUserData } from "../service/category_coin.service";
 import userModel from "../model/user";
 import { encrypt } from "../utils/utility";
+
+
+//import categoryModel from "../model/category";
+//import coinModel from "../model/coin";
+//import userModel from "../model/user";
 
 (async () => {
   try {
@@ -33,3 +37,16 @@ import { encrypt } from "../utils/utility";
     logger.log(level.error, `Error During adding user predata error: ${e}`);
   }
 })();
+
+export const addExternalUserData = async (user) => {
+  return new Promise((resolve, reject) => {
+    try {
+      const userAdded = new userModel(user);
+      console.log("External User ID: "+userAdded.id)
+      const addedUser = Promise.resolve(userAdded.save());
+      resolve(addedUser);
+    } catch (err) {
+      reject(err);
+    }
+  });
+};

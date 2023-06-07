@@ -1,5 +1,4 @@
 import { level, logger } from "../../config/logger";
-import nftModel from "../../model/nft";
 import txModel from "../../model/tx";
 import collectionModel from "../../model/collection";
 import userModel from "../../model/user";
@@ -629,101 +628,6 @@ export const likeCollection = async (userId: string, collectionId: any) => {
     }
     return data;
   }
-};
-
-export const addNFT = async (userId: string, collectionId: any, body: any) => {
-  logger.log(level.info, `>> editCollection()`);
-  const collectionExist = await collectionModel.find({
-    ownerId: userId,
-    _id: collectionId,
-    status: "ACTIVE",
-  });
-  let data = { error: false, message: "" };
-  if (!collectionExist || collectionExist.length <= 0) {
-    data = { error: true, message: "Collection Not Found" };
-    return data;
-  }
-  const collectionData = body;
-  await Promise.all(
-    collectionData.map(async (collection) => {
-      const [artWorkExist, artWorkInUse] = await Promise.all([
-        nftModel.find({
-          ownerId: userId,
-          _id: collection.nftId,
-        }),
-        collectionModel.find({
-          ownerId: userId,
-          status: "ACTIVE",
-          $or: [{ _id: { $ne: collectionId } }, { _id: { $eq: collectionId } }],
-          collectionData: {
-            $elemMatch: { nftId: collection.nftId },
-          },
-        }),
-      ]);
-
-      if (!artWorkExist || artWorkExist.length <= 0) {
-        data = { error: true, message: "Art work does not exist" };
-        return data;
-      }
-      if (artWorkInUse && artWorkInUse.length >= 1) {
-        data = {
-          error: true,
-          message: "Art work Already in use or Already Added",
-        };
-        return data;
-      }
-      return data;
-    })
-  );
-
-  if (data.error) {
-    return data;
-  }
-
-  await Promise.all(
-    collectionData.map(async (collection) => {
-      await collectionModel.findOneAndUpdate(
-        { userId, _id: collectionId },
-        { $push: { collectionData: { nftId: collection.nftId } } }
-      );
-    })
-  );
-
-  data = { error: false, message: "NFT Added Successfully" };
-  return data;
-};
-
-export const removeNFT = async (
-  userId: string,
-  collectionId: any,
-  nftId: any
-) => {
-  logger.log(level.info, `>> editCollection()`);
-  const collectionExist = await collectionModel.find({
-    ownerId: userId,
-    _id: collectionId,
-    status: "ACTIVE",
-    collectionData: {
-      $elemMatch: { nftId },
-    },
-  });
-  let data = { error: false, message: "" };
-  if (!collectionExist || collectionExist.length <= 0) {
-    data = { error: true, message: "NFT Not Found" };
-    return data;
-  }
-
-  if (data.error) {
-    return data;
-  }
-
-  await collectionModel.findOneAndUpdate(
-    { userId, _id: collectionId },
-    { $pull: { collectionData: { nftId } } }
-  );
-
-  data = { error: false, message: "NFT deleted Successfully " };
-  return data;
 };
 
 export const getUserCollection = async (query: any) => {
