@@ -7,7 +7,7 @@ import morgan from "morgan";
 import cors from "cors";
 
 const MORGAN_DEV_FORMAT = "dev";
-
+ 
 export default (app) => {
   app.use(cors());
   app.options("*", cors());

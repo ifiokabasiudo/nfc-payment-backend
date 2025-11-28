@@ -7,7 +7,7 @@ import ccRoutes from "./cc/cc.routes";
 import kycRoutes from "./kyc/kyc.routes";
 import * as accountController from "./../controller/account/account.controller";
 
-
+ 
 const PATH = {
   ROOT: "/",
   ACCOUNT: "/account",

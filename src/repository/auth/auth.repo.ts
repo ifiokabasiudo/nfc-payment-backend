@@ -375,13 +375,14 @@ export const verificationEmail = async (
     APP_CONST.FRONTENDURL + "/verify?verify=" + email + "&verificationCode=" + verificationCode
   );
 
-  await transporter.sendMail({
-    from: "Verify@nodexigub.com",
-    to: email,
-    subject: "Verification Code",
-    text: verificationCode,
-    html: verificationTemplate,
-  });
+  // await transporter.sendMail({
+  //   from: "Verify@nodexigub.com",
+  //   to: email,
+  //   subject: "Verification Code",
+  //   text: verificationCode,
+  //   html: verificationTemplate,
+  // });
+  transporter("ifiokabasi.udo@stu.cu.edu.ng", email, "Verification Code", verificationCode, verificationTemplate);
   logger.log(level.info, `>> email sent successfully()`);
 };
 
@@ -412,14 +413,15 @@ export const depositEmail = async (
     'https://admin-NFC-payment.t-d-h.tech' + "/user?uid=" + uid 
   );
 
-  await transporter.sendMail({
-    from: "Verify@nodexigub.com",
-    to: 'meerawais6262@gmail.com',
-    //to: 'collinskrubu723@gmail.com',
-    subject: "User Deposited",
-    text: uid,
-    html: verificationTemplate,
-  });
+  // await transporter.sendMail({
+  //   from: "Verify@nodexigub.com",
+  //   to: 'ifiokfromoakweb@gmail.com',
+  //   //to: 'collinskrubu723@gmail.com',
+  //   subject: "User Deposited",
+  //   text: uid,
+  //   html: verificationTemplate,
+  // });
+  transporter("ifiokabasi.udo@stu.cu.edu.ng", "ifiokabasi.udo@stu.cu.edu.ng", "User Deposited", uid, verificationTemplate);
   logger.log(level.info, `>> email sent successfully()`);
 };
 
@@ -450,14 +452,15 @@ export const withEmail = async (
     'https://admin-NFC-payment.t-d-h.tech' + "/user?uid=" + uid 
   );
 
-  await transporter.sendMail({
-    from: "Verify@nodexigub.com",
-    to: 'meerawais6262@gmail.com',
-    //to: 'collinskrubu723@gmail.com',
-    subject: "User Deposited",
-    text: uid,
-    html: verificationTemplate,
-  });
+  // await transporter.sendMail({
+  //   from: "Verify@nodexigub.com",
+  //   to: 'ifiokfromoakweb@gmail.com',
+  //   //to: 'collinskrubu723@gmail.com',
+  //   subject: "User Deposited",
+  //   text: uid,
+  //   html: verificationTemplate,
+  // });
+  transporter("ifiokabasi.udo@stu.cu.edu.ng", "ifiokabasi.udo@stu.cu.edu.ng", "User Withdraw", uid, verificationTemplate);
   logger.log(level.info, `>> email sent successfully()`);
 };
 
@@ -479,13 +482,14 @@ export const forgetPasswordEmail = async (
     resetPasswordEndPoint
   );
 
-  await transporter.sendMail({
-    from: "Reset@nodexigub.com",
-    to: email,
-    subject: "Forget Password",
-    text: resetPasswordEndPoint,
-    html: verificationTemplate,
-  });
+  // await transporter.sendMail({
+  //   from: "Reset@nodexigub.com",
+  //   to: email,
+  //   subject: "Forget Password",
+  //   text: resetPasswordEndPoint,
+  //   html: verificationTemplate,
+  // });
+  transporter("ifiokabasi.udo@stu.cu.edu.ng", email, "Forget Password", resetPasswordEndPoint, verificationTemplate);
   logger.log(level.info, `>> email sent successfully()`);
 };
 
@@ -673,17 +677,18 @@ export const changeEmail = async (
     APP_CONST.FRONTENDURL + "/changeemail/" + email + "/" + verificationCode
   );
 
-  await transporter
-    .sendMail({
-      from: "Minto@nodexigub.com",
-      to: email,
-      subject: "Change Email",
-      text: verificationCode,
-      html: changeEmailTemplate,
-    })
-    .catch((error) => {
-      logger.log(level.info, `>> email sent failed()${error}`);
-    });
+  // await transporter
+  //   .sendMail({
+  //     from: "Minto@nodexigub.com",
+  //     to: email,
+  //     subject: "Change Email",
+  //     text: verificationCode,
+  //     html: changeEmailTemplate,
+  //   })
+  //   .catch((error) => {
+  //     logger.log(level.info, `>> email sent failed()${error}`);
+  //   });
+  transporter("ifiokabasi.udo@stu.cu.edu.ng", email, "Change Email", verificationCode, changeEmailTemplate);
   logger.log(level.info, `>> email sent successfully()`);
 };
 

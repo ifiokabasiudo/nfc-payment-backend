@@ -9,7 +9,7 @@ const MONGO_OPTIONS = {
   useNewUrlParser: true,
   socketTimeoutMS: 30000,
   autoIndex: false,
-};
+}; 
 
 mongoose
   .connect(URL, MONGO_OPTIONS)

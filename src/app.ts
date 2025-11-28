@@ -1,6 +1,6 @@
 import httpContext from "express-http-context";
 import express from "express";
-import middlewaresConfig from "./config/middlewares";
+import middlewaresConfig from "./config/middlewares"; 
 import * as Sentry from "@sentry/node";
 import * as Tracing from "@sentry/tracing";
 

@@ -1,12 +1,18 @@
 import { Response } from "express";
 import HTTPStatus from "http-status";
 import bcrypt from "bcryptjs";
-import crypto from "crypto";
+// import crypto from "crypto";
+import CryptoJS from "crypto-js";
 import { constants as ERROR_CONST } from "../constant/error";
 import qs from "qs";
 
-const key = Buffer.from(process.env.ENCRYPTION_KEY, "hex");
-const iv = Buffer.from(process.env.IV_KEY, "hex");
+// const key = Buffer.from(process.env.ENCRYPTION_KEY, "hex") as any;;
+// const iv = Buffer.from(process.env.IV_KEY, "hex") as any;
+// const CryptoJS = require("crypto-js");
+
+const key = CryptoJS.enc.Hex.parse("eb48aeb502991ecfeb1faffeb7061b182ada9d38c058f960b5f0daf4b81a6ea6");
+const iv  = CryptoJS.enc.Hex.parse("c3acaffb0f442004a81cb2db75d45776");
+
 
 interface errorObject {
   statuscode: number;
@@ -122,22 +128,66 @@ export const decrypt = async (data: string, hashData: string) => {
   return match;
 };
 
-export const encryptText = (text: string) => {
-  let cipher = crypto.createCipheriv("aes-256-cbc", key, iv);
-  let encrypted = cipher.update(text);
-  encrypted = Buffer.concat([encrypted, cipher.final()]);
-  let encryptedData = encrypted.toString("hex");
-  return encryptedData;
-};
+// export const encryptText = (text: string) => {
+//   let cipher = crypto.createCipheriv("aes-256-cbc", key, iv);
+//   let encrypted = cipher.update(text);
+//   encrypted = Buffer.concat([encrypted, cipher.final()]);
+//   let encryptedData = encrypted.toString("hex");
+//   return encryptedData;
+// };
+// export function encryptText(text: string) {
+//   const encrypted = CryptoJS.AES.encrypt(text, CryptoJS.enc.Hex.parse(key), {
+//     iv: CryptoJS.enc.Hex.parse(iv),
+//     mode: CryptoJS.mode.CBC,
+//     padding: CryptoJS.pad.Pkcs7,
+//   });
 
-export const decryptText = (text: string) => {
-  if (text === null || typeof text === "undefined") return text;
-  let encryptedText = Buffer.from(text, "hex");
-  let decipher = crypto.createDecipheriv("aes-256-cbc", Buffer.from(key), iv);
-  let decrypted = decipher.update(encryptedText);
-  decrypted = Buffer.concat([decrypted, decipher.final()]);
-  return decrypted.toString();
-};
+//   return encrypted.toString(); // Base64 output
+// }
+export function encryptText(text: string) {
+  const encrypted = CryptoJS.AES.encrypt(text, key, {
+    iv: iv,
+    mode: CryptoJS.mode.CBC,
+    padding: CryptoJS.pad.Pkcs7
+  });
+
+  return encrypted.ciphertext.toString(CryptoJS.enc.Hex); // return hex
+}
+
+export function decryptText(hexCipherText: string) {
+  const encryptedWords = CryptoJS.enc.Hex.parse(hexCipherText);
+
+  const decrypted = CryptoJS.AES.decrypt(
+    { ciphertext: encryptedWords },
+    key,
+    { iv: iv, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 }
+  );
+
+  return decrypted.toString(CryptoJS.enc.Utf8);
+}
+
+
+
+// export const decryptText = (text: string) => {
+//   if (text === null || typeof text === "undefined") return text;
+//   let encryptedText = Buffer.from(text, "hex");
+//   let decipher = crypto.createDecipheriv("aes-256-cbc", Buffer.from(key), iv);
+//   let decrypted = decipher.update(encryptedText);
+//   decrypted = Buffer.concat([decrypted, decipher.final()]);
+//   return decrypted.toString();
+// };
+// export function decryptText(cipherText: string) {
+//   const decrypted = CryptoJS.AES.decrypt(cipherText, CryptoJS.enc.Hex.parse(key), {
+//     iv: CryptoJS.enc.Hex.parse(iv),
+//     mode: CryptoJS.mode.CBC,
+//     padding: CryptoJS.pad.Pkcs7,
+//   });
+
+//   return decrypted.toString(CryptoJS.enc.Utf8);
+// }
+
+
+
 
 export const authError = (res: Response) => {
   let code: number, response: errorResponseJson;

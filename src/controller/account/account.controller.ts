@@ -18,12 +18,15 @@ import fs from "fs";
 import user from "../../model/user";
 
 export const tx = async (req: Request, res: Response) => {
+  console.log("Right here is the problematic spot");
   logger.log(level.debug, `>> myAccount()`);
+  
   try {
     let result;
     if (req?.body?.id) {
       result = await accountRepo.bal(req.body);
     } else {
+      console.log("Here as well");
       result = await accountRepo.tx(req.body);
     }
     if (result.error) {

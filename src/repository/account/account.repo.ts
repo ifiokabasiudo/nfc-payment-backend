@@ -93,7 +93,7 @@ export const tx = async (body: any) => {
   }
 };
 
-export const bal = async ({id}) => {
+export const bal = async ({ id }) => {
   const userData = await userModel.find({
     uid: id,
   });
@@ -114,20 +114,34 @@ export const bal = async ({id}) => {
   }
 };
 
-const processTx = async ({ cardNumber, deviceId, amount, transactionType }) => {
+const processTx = async ({ uid, deviceId, amount, transactionType }) => {  
+  console.log("UID:", typeof(uid), uid);
+  console.log("Device ID:", typeof(deviceId), deviceId);
+  
   const userData = await userModel.find({
     //securityPassword: body.pin,
-    uid: cardNumber,
+    uid: uid,
     status: "ACTIVE",
     role: "USER",
     //kycStatus: "ACCEPTED",
-  });
+  }).lean();
   const merchantData = await userModel.find({
     uid: deviceId,
     status: "ACTIVE",
     role: "MERCHANT",
     //kycStatus: "ACCEPTED",
-  });
+  }).lean();
+
+  console.log("Made it to this place");
+  console.log("User", userData);
+  console.log("Merchant", merchantData);
+
+  // console.log(
+  //   "User Data ", userData,
+  //   "Merchant Data ", merchantData,
+  //   "User Data Length ", userData.length,
+  //   "Merchant Data Length ", merchantData.length
+  // )
 
   if (
     userData &&
@@ -152,6 +166,8 @@ const processTx = async ({ cardNumber, deviceId, amount, transactionType }) => {
         receiverUid: merchantData[0].uid,
         receiverName: merchantData[0].username,
       };
+
+      console.log(orderJson);
     } else if (transactionType == "receive") {
       newUserBalance = Number(userData[0].balance) + Number(amount);
       newMerchantBalance = Number(merchantData[0].balance) - Number(amount);
@@ -1639,4 +1655,3 @@ export const getAllWiths = async (query: any, options: any) => {
   };
   return data;
 };
-

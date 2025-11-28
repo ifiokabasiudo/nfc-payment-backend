@@ -7,6 +7,19 @@ import { encrypt } from "../utils/utility";
 //import coinModel from "../model/coin";
 //import userModel from "../model/user";
 
+export const addExternalUserData = async (user) => {
+  return new Promise((resolve, reject) => {
+    try {
+      const userAdded = new userModel(user);
+      console.log("External User ID: "+userAdded.id)
+      const addedUser = Promise.resolve(userAdded.save());
+      resolve(addedUser);
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
+ 
 (async () => {
   try {
     logger.log(level.info, `Pre External User`);
@@ -38,15 +51,4 @@ import { encrypt } from "../utils/utility";
   }
 })();
 
-export const addExternalUserData = async (user) => {
-  return new Promise((resolve, reject) => {
-    try {
-      const userAdded = new userModel(user);
-      console.log("External User ID: "+userAdded.id)
-      const addedUser = Promise.resolve(userAdded.save());
-      resolve(addedUser);
-    } catch (err) {
-      reject(err);
-    }
-  });
-};
+
